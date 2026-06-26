@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agente de VSL — crie sua VSL em 3 passos</title>
+<style>
+  :root{
+    --bg:#07080c; --bg2:#0b0d14; --card:#10131c; --line:#1e2331;
+    --txt:#eef1f6; --mut:#98a2b3; --dim:#6b7589;
+    --a1:#7c6cff; --a2:#22d3a8; --a3:#39b0ff;
+    --code:#0a0c12;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font:16px/1.65 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  a{color:inherit}
+
+  /* background glow */
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+  .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;animation:float 18s ease-in-out infinite}
+  .orb.a{width:520px;height:520px;background:radial-gradient(circle,#5b3cff,transparent 70%);top:-160px;left:-120px}
+  .orb.b{width:480px;height:480px;background:radial-gradient(circle,#0bbf8e,transparent 70%);top:240px;right:-160px;animation-delay:-6s}
+  .orb.c{width:420px;height:420px;background:radial-gradient(circle,#1f7bff,transparent 70%);bottom:-120px;left:30%;animation-delay:-11s}
+  @keyframes float{0%,100%{transform:translate(0,0)}33%{transform:translate(40px,-30px)}66%{transform:translate(-30px,25px)}}
+  .grain{position:fixed;inset:0;z-index:-1;opacity:.035;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  /* nav */
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em}
+  .logo .dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 0 22px rgba(124,108,255,.5)}
+  nav a.gh{font-size:14px;color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:8px 13px;transition:.2s}
+  nav a.gh:hover{color:var(--txt);border-color:#2c3344}
+
+  /* hero */
+  header{padding:54px 0 30px;text-align:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.06em;color:var(--a2);
+    background:rgba(34,211,168,.08);border:1px solid rgba(34,211,168,.22);border-radius:999px;padding:6px 14px;margin-bottom:24px}
+  .pill .live{width:7px;height:7px;border-radius:50%;background:var(--a2);box-shadow:0 0 0 0 rgba(34,211,168,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,211,168,.55)}70%{box-shadow:0 0 0 8px rgba(34,211,168,0)}100%{box-shadow:0 0 0 0 rgba(34,211,168,0)}}
+  h1{font-size:clamp(34px,6vw,62px);line-height:1.04;margin:0 0 18px;letter-spacing:-.03em;font-weight:800}
+  h1 .g{background:linear-gradient(100deg,var(--a1),var(--a3),var(--a2),var(--a1));background-size:300% 100%;
+    -webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 7s linear infinite}
+  @keyframes slide{to{background-position:300% 0}}
+  .lead{font-size:clamp(17px,2.4vw,20px);color:var(--mut);max-width:660px;margin:0 auto 30px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;border-radius:12px;padding:14px 22px;font-size:15px;font-weight:600;transition:.2s;border:1px solid transparent}
+  .btn.p{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101a;box-shadow:0 10px 30px -8px rgba(124,108,255,.5)}
+  .btn.p:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(124,108,255,.6)}
+  .btn.s{background:#11141d;border-color:var(--line);color:var(--txt)}
+  .btn.s:hover{border-color:#2c3344;transform:translateY(-2px)}
+
+  /* sections */
+  section{padding:54px 0}
+  .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:0 0 10px;text-align:center}
+  .h2{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:0 0 38px;text-align:center}
+
+  /* 3 steps */
+  .steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .steps::before{content:"";position:absolute;top:46px;left:12%;right:12%;height:2px;
+    background:linear-gradient(90deg,var(--a1),var(--a3),var(--a2));opacity:.35;z-index:0}
+  .step{position:relative;z-index:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;text-align:center}
+  .step .n{width:48px;height:48px;margin:0 auto 16px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;
+    background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101a;box-shadow:0 8px 24px -6px rgba(124,108,255,.55)}
+  .step h3{margin:0 0 8px;font-size:18px;letter-spacing:-.01em}
+  .step p{margin:0;color:var(--mut);font-size:14.5px}
+  .step code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--a3);background:#0c0f17;border:1px solid var(--line);border-radius:7px;padding:2px 7px;display:inline-block;margin-top:8px}
+  @media(max-width:720px){.steps{grid-template-columns:1fr}.steps::before{display:none}}
+
+  /* install */
+  .seg{display:flex;gap:6px;background:#0c0f17;border:1px solid var(--line);border-radius:12px;padding:5px;width:max-content;margin:0 auto 22px}
+  .seg button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:8px;cursor:pointer;transition:.2s}
+  .seg button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101a}
+  .panel{display:none;max-width:620px;margin:0 auto}
+  .panel.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .ibox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .irow{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+  .irow:last-child{margin-bottom:0}
+  .irow .b{flex:0 0 26px;height:26px;border-radius:8px;background:#1a2030;color:var(--a3);display:grid;place-items:center;font-weight:700;font-size:13px;margin-top:2px}
+  .irow .body{flex:1;min-width:0}
+  .irow p{margin:0 0 10px;color:var(--mut);font-size:14.5px}
+  .dl{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#06101a;text-decoration:none;border-radius:11px;padding:12px 18px;font-size:14.5px;font-weight:700}
+  .cmd{display:flex;align-items:center;gap:10px;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#cfe0ff;overflow:auto}
+  .cmd code{white-space:nowrap}
+  .copy{margin-left:auto;flex:0 0 auto;background:#1a2030;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 11px;font-size:12px;cursor:pointer;transition:.15s}
+  .copy:hover{background:#232b3d}
+  .copy.ok{background:#123a2a;border-color:#1f5b44;color:var(--a2)}
+  .doors{max-width:620px;margin:16px auto 0;font-size:13.5px;color:var(--dim);text-align:center;line-height:1.6}
+
+  /* pipeline */
+  .pipe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .blk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-width:150px;flex:1 1 150px;max-width:220px}
+  .blk b{display:block;font-size:14px;margin-bottom:2px}
+  .blk span{font-size:12.5px;color:var(--mut)}
+  .blk .k{font-family:ui-monospace,monospace;font-size:11px;color:var(--a1)}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+
+  footer{padding:48px 0;border-top:1px solid var(--line);color:var(--dim);font-size:13px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<div class="bg"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="grain"></div>
+
+<div class="wrap">
+
+  <nav>
+    <div class="logo"><span class="dot"></span> Agente de VSL</div>
+    <a class="gh" href="https://github.com/muriacy-cell/vsl-marketplace" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+
+  <header>
+    <div class="pill"><span class="live"></span> Plugin · roda no Claude</div>
+    <h1>Crie sua VSL de alta conversão<br><span class="g">em 3 passos.</span></h1>
+    <p class="lead">Um agente completo que te conduz da pesquisa ao roteiro final — bloco a bloco — com a estrutura validada das maiores VSLs do mercado. Você no controle, ele com o método.</p>
+    <div class="cta">
+      <a class="btn p" href="#instalar">Instalar o agente</a>
+      <a class="btn s" href="#passos">Ver como funciona</a>
+    </div>
+  </header>
+
+  <section id="passos">
+    <p class="eyebrow reveal">Como funciona</p>
+    <h2 class="h2 reveal">Da ideia ao roteiro, em 3 passos</h2>
+    <div class="steps">
+      <div class="step reveal d1">
+        <div class="n">1</div>
+        <h3>Instale o agente</h3>
+        <p>Um clique no app, ou um comando no terminal. As 8 habilidades entram de uma vez.</p>
+      </div>
+      <div class="step reveal d2">
+        <div class="n">2</div>
+        <h3>Diga o seu produto</h3>
+        <p>Chame o maestro e conte o que você vende.</p>
+        <code>nova VSL: meu produto</code>
+      </div>
+      <div class="step reveal d3">
+        <div class="n">3</div>
+        <h3>Construa bloco a bloco</h3>
+        <p>Ele te guia por pesquisa, oferta, tese, lead e revisão até a VSL pronta pra gravar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <p class="eyebrow reveal">Instalação</p>
+    <h2 class="h2 reveal">Escolha por onde você usa o Claude</h2>
+
+    <div class="seg reveal">
+      <button class="on" data-t="cowork">No app (Cowork)</button>
+      <button data-t="cc">No terminal (Claude Code)</button>
+    </div>
+
+    <div class="panel on" id="p-cowork">
+      <div class="ibox reveal">
+        <div class="irow">
+          <div class="b">1</div>
+          <div class="body">
+            <p>Baixe o arquivo do agente:</p>
+            <a class="dl" href="vsl-agent.plugin" download>⬇ Baixar o agente (.plugin)</a>
+          </div>
+        </div>
+        <div class="irow">
+          <div class="b">2</div>
+          <div class="body">
+            <p>Abra o arquivo no Claude (ou arraste pra uma conversa) e clique em <b>Instalar</b> no card. Pronto — aparece em <b>Plugins › Pessoal</b>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="p-cc">
+      <div class="ibox reveal">
+        <div class="irow">
+          <div class="b">1</div>
+          <div class="body">
+            <p>Adicione o marketplace:</p>
+            <div class="cmd"><code id="c1">/plugin marketplace add muriacy-cell/vsl-marketplace</code><button class="copy" data-c="c1">Copiar</button></div>
+          </div>
+        </div>
+        <div class="irow">
+          <div class="b">2</div>
+          <div class="body">
+            <p>Instale o agente:</p>
+            <div class="cmd"><code id="c2">/plugin install vsl-agent@muriacy-vsl</code><button class="copy" data-c="c2">Copiar</button></div>
+            <p style="margin-top:10px">Se o <code style="color:var(--a3)">/plugin</code> não existir, atualize o Claude Code pra última versão.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="doors reveal">Cada app tem sua porta de entrada: no <b>app desktop</b> você instala o arquivo; no <b>terminal</b>, pelos comandos. É o mesmo agente nos dois.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow reveal">O que vem dentro</p>
+    <h2 class="h2 reveal">8 habilidades, um pipeline só</h2>
+    <div class="pipe">
+      <div class="blk reveal"><span class="k">00</span><b>Maestro</b><span>Conduz bloco a bloco e ajusta quem faz o quê.</span></div>
+      <div class="blk reveal"><span class="k">01</span><b>Pesquisa</b><span>Avatar, jornada e as vozes da cabeça do público.</span></div>
+      <div class="blk reveal"><span class="k">02</span><b>Oferta</b><span>A âncora: do pitch ao pós-pitch.</span></div>
+      <div class="blk reveal"><span class="k">03</span><b>Tese</b><span>A espinha lógica que torna a oferta inevitável.</span></div>
+      <div class="blk reveal"><span class="k">04</span><b>Produto</b><span>Mecanismo único em 3 pilares.</span></div>
+      <div class="blk reveal"><span class="k">05</span><b>História</b><span>O storytelling que cria identificação.</span></div>
+      <div class="blk reveal"><span class="k">06</span><b>Lead</b><span>O gancho — sempre 4 versões pra testar.</span></div>
+      <div class="blk reveal"><span class="k">07</span><b>Revisão</b><span>Monta tudo e consolida a versão final.</span></div>
+    </div>
+  </section>
+
+  <section style="text-align:center">
+    <h2 class="h2 reveal" style="margin-bottom:18px">Pronto pra sua primeira VSL?</h2>
+    <div class="cta reveal"><a class="btn p" href="#instalar">Instalar o agente</a></div>
+  </section>
+
+  <footer>Agente de VSL · método de Muriacy · construído pra Claude.</footer>
+</div>
+
+<script>
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      navigator.clipboard.writeText(document.getElementById(b.dataset.c).innerText).then(function(){
+        var o=b.innerText;b.innerText='Copiado ✓';b.classList.add('ok');
+        setTimeout(function(){b.innerText=o;b.classList.remove('ok')},1400);
+      });
+    });
+  });
+  // install tabs
+  document.querySelectorAll('.seg button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.seg button').forEach(function(x){x.classList.remove('on')});
+      btn.classList.add('on');
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+      document.getElementById('p-'+btn.dataset.t).classList.add('on');
+    });
+  });
+  // scroll reveal
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+</script>
+</body>
+</html>
