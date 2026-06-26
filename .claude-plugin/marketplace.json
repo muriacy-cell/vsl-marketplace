@@ -1,0 +1,7 @@
+{
+  "name": "muriacy-vsl",
+  "owner": { "name": "Muriacy" },
+  "plugins": [
+    { "name": "vsl-agent", "source": "./plugins/vsl-agent", "description": "Pipeline completo de VSL de alta conversao - 8 skills (maestro + 7 etapas)." }
+  ]
+}

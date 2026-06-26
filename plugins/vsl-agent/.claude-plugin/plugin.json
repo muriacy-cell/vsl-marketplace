@@ -1,0 +1,6 @@
+{
+  "name": "vsl-agent",
+  "version": "1.1.0",
+  "description": "Agente completo de VSL (offer-first): maestro guia bloco a bloco + 7 etapas (pesquisa, oferta, tese, construcao do produto, historia, lead, revisao), com barra senior e trava de mineracao real.",
+  "author": { "name": "Muriacy" }
+}
